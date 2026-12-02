@@ -2,8 +2,8 @@ name: Nightly Smoke Tests
 
 on:
   schedule:
-    # 3:00 a.m. MST on Saturday (10:00 UTC). This runs at 4:00 a.m. during MDT.
-    - cron: '0 10 * * 6'
+    # Runs at 10:00 AM UTC (3:00 AM MST) only on Saturday
+    - cron: '0 10 * * 6'  
 
 permissions:
   contents: read

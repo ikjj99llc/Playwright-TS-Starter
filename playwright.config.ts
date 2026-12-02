@@ -37,28 +37,30 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Test against Chromium
     {
       name: 'chrome',
       use: { ...devices['Desktop Chrome'] },
     },
-
+    // Test against Firefox
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
     },
-
+    // Test against WebKit (Safari)
     {
       name: 'safari',
       use: { ...devices['Desktop Safari'] },
     },
-
     /* Test against mobile viewports. */
+    // Test against chrome mobile
      {
-       name: 'mobile-chrome',
+       name: 'chrome-mobile',
        use: { ...devices['Galaxy S24'] },
      },
+     // Test against safari mobile
      {
-       name: 'mobile-safari',
+       name: 'safari-mobile',
        use: { ...devices['iPhone 16'] },
      },
 
