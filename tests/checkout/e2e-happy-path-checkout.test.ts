@@ -5,7 +5,7 @@ import { TestConstants } from '../../utils/TestConstants';
 test(
   'standard user can complete checkout for Sauce Labs Backpack',
   {
-    tag: ['@smoke', '@e2e'],
+    tag: ['@smoke', '@e2e', '@happypath'],
     annotation: { type: 'author', description: 'Your Name' },
   },
   async ({ page }) => {

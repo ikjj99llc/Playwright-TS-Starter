@@ -17,6 +17,8 @@ This guide provides step-by-step instructions for downloading required applicati
 6. [Configuring GitHub Actions for CI/CD](#6-configuring-github-actions-for-cicd)
 7. [Setting Up GitHub Projects (Kanban Board)](#7-setting-up-github-projects-kanban-board)
 8. [Repository Structure](#8-repository-structure)
+9. [Technology Stack](#9-technology-stack)
+10. [Project Architecture](#10-project-architecture)
 
 ---
 
@@ -86,6 +88,8 @@ Open VS Code, click the **Extensions** icon on the left sidebar (`Ctrl+Shift+X` 
 
 Environment variables store sensitive data (like user login credentials, API tokens, and environment-specific base URLs) outside of the main code base so credentials are never checked into source control.
 
+[Back to Table of Contents](#table-of-contents)
+
 ### Setting Up Your Local `.env` File
 
 1. Locate the `.env.example` template file in the root of the project directory.
@@ -107,9 +111,6 @@ BASE_URL=https://www.saucedemo.com/
 # Test User Credentials
 TEST_USER_STANDARD=standard_user
 TEST_PASSWORD=secret_sauce
-
-# Headless mode setting (true/false)
-HEADLESS=true
 ```
 
 > ⚠️ **Security Note:** The `.env` file is included in `.gitignore` and must **never** be pushed to GitHub. Always use `.env.example` to track required variable keys for your team.
@@ -147,8 +148,9 @@ git commit -m "Initial commit of Playwright automation framework"
 git branch -M main
 git push -u origin main
 ```
-
 ---
+
+[Back to Table of Contents](#table-of-contents)
 
 ## 4. Local Development Setup in VS Code
 
@@ -168,7 +170,7 @@ Once the codebase is cloned to your computer:
 
    * **Install Playwright Browser Engine Binaries:**
      ```bash
-     npx playwright install --with-deps
+     npx playwright install
      ```
 
 ---
@@ -189,12 +191,12 @@ Once the codebase is cloned to your computer:
 
 * **Run a specific test file:**
   ```bash
-  npx playwright test tests/saucedemo-checkout.spec.ts
+  npx playwright test tests/checkout/e2e-happy-path-checkout.test.ts
   ```
 
-* **Run tests by tag (e.g., `@happypath` or `@regression`):**
+* **Run tests by tag (e.g., `@happypath` or `@smoke`):**
   ```bash
-  npx playwright test --grep "@happypath"
+  npx playwright test --grep "@smoke"
   ```
 
 * **Open the Interactive HTML Test Report:**
@@ -208,6 +210,7 @@ Once the codebase is cloned to your computer:
 2. Hover over any test or suite and click the green **Play** button to execute it directly inside the editor.
 
 ---
+[Back to Table of Contents](#table-of-contents)
 
 ## 6. Configuring GitHub Actions for CI/CD
 
@@ -220,48 +223,43 @@ Because `.env` files are not pushed to GitHub, you must store your secrets in Gi
 3. Click **New repository secret** for each required variable (e.g., `BASE_URL`, `TEST_USER_STANDARD`, `TEST_PASSWORD`).
 
 ### 2. GitHub Actions Workflow Configuration
-Ensure the workflow file at `.github/workflows/playwright.yml` maps your GitHub secrets to environment variables:
+Ensure the workflow file at `.github/workflows/nightly-smoke-tests.yml` maps your GitHub secrets to environment variables if necessary. The workflow is already configured to run nightly smoke tests on Saturdays at 10:00 AM UTC (3:00 AM MST):
 
 ```yaml
-name: Playwright Test Automation Suite
+name: Nightly Smoke Tests
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   schedule:
-    # Runs daily at 6:00 AM UTC (Midnight MST)
-    - cron: '0 6 * * *'
-  workflow_dispatch: # Allows manual triggers from GitHub UI
+    # Runs at 10:00 AM UTC (3:00 AM MST) only on Saturday
+    - cron: '0 10 * * 6'  
+
+permissions:
+  contents: read
 
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
-    env:
-      BASE_URL: ${{ secrets.BASE_URL }}
-      TEST_USER_STANDARD: ${{ secrets.TEST_USER_STANDARD }}
-      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: 'npm'
+          cache: npm
       - name: Install dependencies
         run: npm ci
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
-      - name: Run Playwright tests
-        run: npx playwright test
-      - name: Upload Test Report Artifact
+      - name: Run smoke tests
+        run: npx playwright test --grep '@smoke' --grep-invert '@wip|@bug'
+      - name: Upload Playwright HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: nightly-playwright-report
           path: playwright-report/
-          retention-days: 30
+          retention-days: 10
+
 ```
 
 3. To run cloud tests on-demand: Go to **GitHub.com** -> **Actions** tab -> Select **Playwright Test Automation Suite** -> Click **Run workflow**.
@@ -284,6 +282,7 @@ To track test automation features, maintenance tasks, and bug reports:
 5. Log issues in your repository to track maintenance or feature requests, and assign them directly to your board columns.
 
 ---
+[Back to Table of Contents](#table-of-contents)
 
 ## 8. Repository Structure
 
@@ -291,21 +290,42 @@ To track test automation features, maintenance tasks, and bug reports:
 ├── .github/
 │   └── workflows/
 │       └── playwright.yml                 # GitHub Actions CI/CD configuration
-├── docs/
-│   └── ai-prompts/                        # Prompt references
+├── docs/                                  # Project documentation        
 ├── fixtures/                              # Shared Playwright fixtures; keep flat initially
 ├── pages/                                 # Page Object Model (POM) classes
 │   └── components/                        # Reusable UI component objects
 ├── tests/                                 # End-to-end tests, grouped by SauceDemo feature
 │   ├── auth/                              # Login and authentication scenarios
-│   ├── inventory/                         # Product catalog scenarios
 │   ├── cart/                              # Shopping cart scenarios
 │   ├── checkout/                          # Checkout scenarios
-│   └── example.spec.ts                    # Starter example test
+│   └── inventory/                         # Product catalog scenarios
 ├── utils/                                 # Shared constants and test helpers
+│   └── TestConstants.ts                   # Test constants and expected values
+├── .env.example                           # Template for environment variables
+├── .gitignore                             # Git ignore file
+├── package-lock.json                      # npm lock file
+├── package.json                           # Project dependencies and scripts
 ├── playwright.config.ts                   # Core Playwright configuration & browsers
-├── tsconfig.json                          # TypeScript compiler rules
-└── README.md                              # Handover documentation & setup guide
+├── README.md                              # Handover documentation & setup guide
+└── tsconfig.json                          # TypeScript compiler rules
+
 ```
 
 Keep test files under the feature folder they exercise. Use `pages/components/` for UI objects that are reusable across page objects; page-specific elements and actions should remain with their page object. The `fixtures/` and `utils/` folders do not need additional subdivisions yet—add them only when their contents become large enough to benefit from grouping. Keep global constants in `utils/TestConstants.ts` when introduced.
+
+## 9. Technology Stack
+
+- Playwright Test for browser automation, assertions, and HTML reports
+- TypeScript with strict type checking
+- Node.js and npm for the development environment and dependencies
+
+## 10. Project Architecture
+
+- `tests/` contains feature-organized Playwright tests. Current coverage includes a locked-out login scenario and a successful checkout flow.
+- `pages/` contains page objects that encapsulate page locators and actions. `BasePage` holds interactions shared across pages.
+- `pages/components/` is reserved for reusable UI components.
+- `utils/TestConstants.ts` centralizes SauceDemo test data and expected values.
+- `playwright.config.ts` defines the base URL, HTML reporter, failure artifacts, and browser projects.
+- `docs/business-plans.md` contains supplementary prompts and samples.
+
+[Back to Table of Contents](#table-of-contents)
