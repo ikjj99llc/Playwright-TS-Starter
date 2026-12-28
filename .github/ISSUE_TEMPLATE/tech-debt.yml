@@ -1,0 +1,21 @@
+name: "🧹 Technical Debt / Refactor"
+description: "Pay down duplication, improve typing, simplify helpers, or modernize conventions."
+title: "[DEBT] "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: "What debt are you retiring and why does it matter now?"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Behavior remains equivalent (no unintended scope creep)
+        - [ ] Duplicated logic or hardcoded values consolidated
+        - [ ] Code passes lint/typecheck and existing tests
+    validations:
+      required: true

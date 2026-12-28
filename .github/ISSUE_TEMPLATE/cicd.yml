@@ -1,0 +1,29 @@
+name: "⚙️ CI/CD Pipeline"
+description: "Configure or update GitHub Actions workflows, runners, caching, or artifacts."
+title: "[CI/CD] "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: "What workflow, trigger, or reporting behavior needs to change?"
+    validations:
+      required: true
+  - type: input
+    id: workflow_file
+    attributes:
+      label: Workflow / Config File
+      placeholder: "e.g., .github/workflows/playwright.yml"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Triggers as expected (push, PR, or schedule)
+        - [ ] Caches Node dependencies and installs required browsers
+        - [ ] Uploads HTML report and failure traces as artifacts
+        - [ ] Verified with a green workflow run
+    validations:
+      required: true

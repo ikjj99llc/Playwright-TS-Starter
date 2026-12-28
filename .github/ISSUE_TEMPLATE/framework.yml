@@ -1,0 +1,29 @@
+name: "🏗️ Framework / POM / Utilities"
+description: "Build or extend BasePage, Page Object Models, fixtures, constants, or config."
+title: "[FRAMEWORK] "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: "What architectural piece or reusable helper are you adding?"
+    validations:
+      required: true
+  - type: input
+    id: paths
+    attributes:
+      label: Target Files / Directories
+      placeholder: "e.g., pages/LoginPage.ts, utils/TestConstants.ts, playwright.config.ts"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Follows TypeScript strict typing and project naming rules
+        - [ ] Extends BasePage and returns next page object where applicable
+        - [ ] Uses semantic locator priority with approved fallbacks
+        - [ ] Does not break existing specs
+    validations:
+      required: true
