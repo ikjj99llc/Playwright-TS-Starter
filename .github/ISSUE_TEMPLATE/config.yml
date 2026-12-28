@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Project Board
+    url: https://github.com/orgs/ikjj99llc/projects/1
+    about: View active Kanban columns, WIP limits, and client transparency status.

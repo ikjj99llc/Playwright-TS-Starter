@@ -1,0 +1,28 @@
+name: "🛠️ Maintenance / Selector Fix"
+description: "Update tests or POMs for UI changes, flaky runs, or environment shifts."
+title: "[MAINT] "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: "What broke or drifted (UI change, timing, auth, or nightly run failure)?"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Failure Evidence
+      placeholder: "Paste error summary, failing spec name, trace/screenshot notes, or run ID."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Root cause documented
+        - [ ] Locators or waits updated without masking real app bugs
+        - [ ] Re-run passes across targeted browser projects
+    validations:
+      required: true

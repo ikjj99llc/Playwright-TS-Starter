@@ -1,0 +1,39 @@
+name: "🧪 Test Case / Suite"
+description: "Create or expand Playwright end-to-end, negative, or regression tests."
+title: "[TEST] "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: "What user journey or edge case is being automated?"
+    validations:
+      required: true
+  - type: input
+    id: target_flow
+    attributes:
+      label: Target URL / Flow & Page Objects
+      placeholder: "e.g., saucedemo.com checkout — LoginPage, InventoryPage, CartPage"
+    validations:
+      required: true
+  - type: dropdown
+    id: test_type
+    attributes:
+      label: Test Scope & Tags
+      options:
+        - "@happypath @regression"
+        - "@regression (negative / validation)"
+        - "@smoke"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Uses Arrange / Act / Assert structure
+        - [ ] References TestConstants (no hardcoded credentials/URLs)
+        - [ ] Includes jira_id and author annotations
+        - [ ] Passes locally in Playwright
+    validations:
+      required: true

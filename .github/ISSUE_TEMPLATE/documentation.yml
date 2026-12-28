@@ -1,0 +1,28 @@
+name: "📄 Documentation"
+description: "Update READMEs, handover guides, Copilot instructions, or runbooks."
+title: "[DOCS] "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: "What audience needs this update (internal, prospect, or client handover)?"
+    validations:
+      required: true
+  - type: input
+    id: doc_files
+    attributes:
+      label: Target Docs
+      placeholder: "e.g., README.md, .github/copilot-instructions.md"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Commands, paths, and prerequisites match the current repo
+        - [ ] Environment/secret placeholders are clearly noted
+        - [ ] Reviewed for clarity for non-experts if client-facing
+    validations:
+      required: true
